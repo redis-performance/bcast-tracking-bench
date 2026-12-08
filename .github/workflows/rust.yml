@@ -21,7 +21,9 @@ jobs:
       - uses: Swatinem/rust-cache@v2
 
       - name: Format check
-        run: cargo fmt --all -- --check
+        run: |
+          cargo fmt --all -- --check
+          rustfmt --check --edition 2021 transport-observer/src/lib.rs
 
       - name: Clippy (deny warnings)
         run: cargo clippy --all-targets -- -D warnings
@@ -31,3 +33,14 @@ jobs:
 
       - name: Test
         run: cargo test --verbose
+
+
+  tls-integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --locked
+      - run: docker build -f tests/Dockerfile.redis -t bcast-tracking-tls-test:local .
+      - run: python3 tests/tls_integration.py

@@ -1,0 +1,10 @@
+FROM redis:8.6
+ARG REDIS_REV=58954a2c900ad7456b1e65365e450a059faee9e4
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential ca-certificates curl libssl-dev openssl \
+    && rm -rf /var/lib/apt/lists/*
+RUN curl -fsSL "https://codeload.github.com/redis/redis/tar.gz/${REDIS_REV}" -o /tmp/redis.tar.gz \
+    && mkdir /tmp/redis-src && tar -xzf /tmp/redis.tar.gz --strip-components=1 -C /tmp/redis-src \
+    && make -C /tmp/redis-src -j4 BUILD_TLS=yes MALLOC=libc OPTIMIZATION=-O2 redis-server redis-cli \
+    && cp /tmp/redis-src/src/redis-server /tmp/redis-src/src/redis-cli /usr/local/bin/ \
+    && printf '%s\n' "$REDIS_REV" > /redis-source-revision \
+    && rm -rf /tmp/redis-src /tmp/redis.tar.gz
