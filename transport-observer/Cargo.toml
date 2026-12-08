@@ -1,0 +1,16 @@
+[package]
+name = "tokio-rustls"
+version = "0.26.6"
+edition = "2021"
+publish = false
+
+[dependencies]
+tokio = { version = "1", features = ["net"] }
+upstream = { package = "tokio-rustls", git = "https://github.com/rustls/tokio-rustls", rev = "8aebb7c9556ea8024c1b974b84a4a6f2e306889a", default-features = false }
+
+[features]
+default = ["logging", "tls12", "aws_lc_rs"]
+logging = ["upstream/logging"]
+tls12 = ["upstream/tls12"]
+aws_lc_rs = ["upstream/aws_lc_rs"]
+ring = ["upstream/ring"]
